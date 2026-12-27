@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Kinetix</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_workouts">Workouts</string>
+    <string name="nav_exercises">Exercises</string>
+    <string name="nav_nutrition">Nutrition</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_profile">Profile</string>
+    <string name="safety_disclaimer">Educational guidance only. Consult a qualified healthcare professional before beginning a new exercise program or taking any supplement.</string>
+    <string name="minor_safety_banner">Youth Safety Mode Active: Bodyweight and supervised foundational movement only. Weight-loss and muscle-building supplements are not recommended for users under 18.</string>
+</resources>

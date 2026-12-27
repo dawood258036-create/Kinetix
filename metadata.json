@@ -1,0 +1,6 @@
+{
+  "name": "Kinetix",
+  "description": "Evidence-based fitness, exercise form demonstrations, nutrition database, Indian meal planning, workout tracking, and wellness education.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

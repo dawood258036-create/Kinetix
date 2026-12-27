@@ -1,0 +1,221 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user profile and fitness personalization preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email address (private)" },
+        "age": { "type": "integer", "description": "Age in years (8-110)" },
+        "experienceLevel": { "type": "string", "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"] },
+        "workoutPreference": { "type": "string", "enum": ["GYM", "HOME", "BOTH"] },
+        "availableEquipment": { "type": "array", "description": "Available training equipment tags" },
+        "fitnessGoals": { "type": "array", "description": "Selected personal fitness goals" },
+        "heightCm": { "type": "number", "description": "Optional height in cm" },
+        "weightKg": { "type": "number", "description": "Optional weight in kg" },
+        "darkThemeOverride": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "restDaysPerWeek": { "type": "integer", "description": "Planned weekly rest days (1-5)" },
+        "dailyWaterTargetMl": { "type": "integer", "description": "Daily hydration goal in ml" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "age", "experienceLevel", "workoutPreference", "availableEquipment", "fitnessGoals", "darkThemeOverride", "restDaysPerWeek", "dailyWaterTargetMl", "createdAt", "updatedAt"]
+    },
+    "WorkoutLog": {
+      "title": "Workout Log",
+      "description": "Completed workout record for history and calendar.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workoutTitle": { "type": "string" },
+        "category": { "type": "string", "enum": ["GYM", "HOME", "MOBILITY", "CARDIO"] },
+        "dateKey": { "type": "string", "description": "ISO date YYYY-MM-DD" },
+        "durationMinutes": { "type": "integer" },
+        "completedExercises": { "type": "array" },
+        "caloriesEstimate": { "type": "integer" },
+        "perceivedEffort": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "workoutTitle", "category", "dateKey", "durationMinutes", "completedExercises", "caloriesEstimate", "perceivedEffort", "createdAt", "updatedAt"]
+    },
+    "DailyMetric": {
+      "title": "Daily Metric",
+      "description": "Daily activity, hydration, sleep, mood, and rest-day tracking.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string" },
+        "steps": { "type": "integer" },
+        "waterMl": { "type": "integer" },
+        "sleepHours": { "type": "number" },
+        "activeMinutes": { "type": "integer" },
+        "restDay": { "type": "boolean" },
+        "moodScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "steps", "waterMl", "sleepHours", "activeMinutes", "restDay", "moodScore", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "Journal Entry",
+      "description": "Progress journal note and milestone marker.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "milestoneTag": { "type": "string" },
+        "bodyWeightKg": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "dateKey", "createdAt", "updatedAt"]
+    },
+    "SavedMeal": {
+      "title": "Saved Meal",
+      "description": "Planned or logged meal item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "mealSlot": { "type": "string", "enum": ["BREAKFAST", "LUNCH", "SNACK", "DINNER"] },
+        "mealName": { "type": "string" },
+        "calories": { "type": "integer" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "fiberG": { "type": "number" },
+        "dietType": { "type": "string", "enum": ["VEG", "NON_VEG", "EGGETARIAN", "VEGAN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "mealSlot", "mealName", "calories", "proteinG", "carbsG", "fatG", "fiberG", "dietType", "createdAt", "updatedAt"]
+    },
+    "CustomExercise": {
+      "title": "Custom Exercise",
+      "description": "Admin-managed exercise catalog entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "environment": { "type": "string", "enum": ["GYM", "HOME", "BOTH"] },
+        "muscleGroup": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"] },
+        "equipment": { "type": "string" },
+        "formSummary": { "type": "string" },
+        "steps": { "type": "array" },
+        "postureCues": { "type": "array" },
+        "breathing": { "type": "string" },
+        "commonMistakes": { "type": "array" },
+        "safetyNotes": { "type": "array" },
+        "targetedMuscles": { "type": "array" },
+        "beginnerModification": { "type": "string" },
+        "animationType": { "type": "string" },
+        "videoUri": { "type": "string" },
+        "minorSafe": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "environment", "muscleGroup", "difficulty", "equipment", "formSummary", "steps", "postureCues", "breathing", "commonMistakes", "safetyNotes", "targetedMuscles", "beginnerModification", "animationType", "minorSafe", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CustomFood": {
+      "title": "Custom Food",
+      "description": "Admin-managed nutrition database item.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "dietType": { "type": "string", "enum": ["VEG", "NON_VEG", "EGGETARIAN", "VEGAN"] },
+        "servingSize": { "type": "string" },
+        "calories": { "type": "integer" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "fiberG": { "type": "number" },
+        "keyNutrients": { "type": "array" },
+        "budgetFriendly": { "type": "boolean" },
+        "indianTraditional": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "dietType", "servingSize", "calories", "proteinG", "carbsG", "fatG", "fiberG", "keyNutrients", "budgetFriendly", "indianTraditional", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CustomGuide": {
+      "title": "Custom Guide",
+      "description": "Admin-managed fitness education article.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "summary": { "type": "string" },
+        "readMinutes": { "type": "integer" },
+        "keyPoints": { "type": "array" },
+        "safetyNote": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "summary", "readMinutes", "keyPoints", "safetyNote", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ErrorLog": {
+      "title": "App Error Log",
+      "description": "Client-reported runtime error record for admin monitoring.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "screen": { "type": "string" },
+        "message": { "type": "string" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "ERROR"] },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "screen", "message", "severity", "resolved", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only private profile and personalization settings"
+    },
+    "/users/{userId}/workoutLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WorkoutLog" },
+      "description": "User workout logs and history"
+    },
+    "/users/{userId}/dailyMetrics/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyMetric" },
+      "description": "User daily activity, hydration, sleep, and rest-day logs"
+    },
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "User progress journal notes and milestones"
+    },
+    "/users/{userId}/savedMeals/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedMeal" },
+      "description": "User meal planner selections"
+    },
+    "/customExercises/{exerciseId}": {
+      "schema": { "$ref": "#/entities/CustomExercise" },
+      "description": "Admin-managed exercise catalog"
+    },
+    "/customFoods/{foodId}": {
+      "schema": { "$ref": "#/entities/CustomFood" },
+      "description": "Admin-managed food nutrition catalog"
+    },
+    "/customGuides/{guideId}": {
+      "schema": { "$ref": "#/entities/CustomGuide" },
+      "description": "Admin-managed fitness education articles"
+    },
+    "/errorLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ErrorLog" },
+      "description": "App error telemetry readable and manageable only by admins"
+    }
+  }
+}
