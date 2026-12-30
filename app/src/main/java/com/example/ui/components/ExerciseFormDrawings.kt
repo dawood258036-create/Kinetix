@@ -1,15 +1,108 @@
 package com.example.ui.components
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.unit.dp
 import com.example.data.model.AnimationArchetype
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
+
+internal data class ExerciseDemoMeta(
+    val badgeLabel: String,
+    val inhalePhase: String,
+    val exhalePhase: String,
+    val exhaleOnOutbound: Boolean,
+    val outboundLabel: String,
+    val returnLabel: String,
+    val peakLabel: String,
+    val isIsometric: Boolean = false
+)
+
+internal fun resolveExerciseDemoMeta(
+    archetype: AnimationArchetype,
+    exerciseId: String
+): ExerciseDemoMeta = when (exerciseId.lowercase()) {
+    // Gym Chest
+    "gym_flat_db_press" -> ExerciseDemoMeta("Flat DB Press", "Inhale lowering dumbbells", "Exhale pressing up", false, "Lowering Slowly", "Pressing Up", "Bench-Level Pause")
+    "gym_incline_bb_press" -> ExerciseDemoMeta("Incline BB Press", "Inhale lowering bar", "Exhale pressing up", false, "Lowering to Upper Chest", "Pressing Up", "Controlled Touch")
+    "gym_pec_deck_fly" -> ExerciseDemoMeta("Pec Deck Fly", "Inhale opening wide", "Exhale squeezing together", true, "Sweeping Inward", "Opening Slowly", "Chest Squeeze")
+    "gym_low_high_cable_fly" -> ExerciseDemoMeta("Low-to-High Fly", "Inhale lowering cables", "Exhale scooping upward", true, "Scooping Up & In", "Lowering Slowly", "Upper-Chest Squeeze")
+    // Gym Back
+    "gym_chest_supported_row" -> ExerciseDemoMeta("Chest-Supported Row", "Inhale lowering dumbbells", "Exhale rowing elbows back", true, "Rowing Up & Back", "Lowering Slowly", "Mid-Back Squeeze")
+    "gym_neutral_lat_pulldown" -> ExerciseDemoMeta("Lat Pulldown", "Inhale extending overhead", "Exhale pulling down", true, "Pulling to Upper Chest", "Returning Overhead", "Lat Squeeze")
+    "gym_straight_arm_pulldown" -> ExerciseDemoMeta("Straight-Arm Pulldown", "Inhale returning overhead", "Exhale sweeping to thighs", true, "Sweeping to Thighs", "Returning Overhead", "Lat Brace")
+    "gym_single_arm_cable_row" -> ExerciseDemoMeta("1-Arm Cable Row", "Inhale extending forward", "Exhale pulling past ribs", true, "Pulling Past Ribs", "Extending Slowly", "Back Squeeze")
+    // Gym Shoulders
+    "gym_arnold_press" -> ExerciseDemoMeta("Arnold Press", "Inhale rotating down", "Exhale pressing & rotating", true, "Rotating & Pressing Up", "Lowering & Rotating", "Top Control")
+    "gym_cable_lateral_raise" -> ExerciseDemoMeta("Cable Lateral Raise", "Inhale lowering across", "Exhale lifting wide", true, "Sweeping to Shoulder", "Lowering Slowly", "Shoulder Height")
+    "gym_reverse_pec_deck" -> ExerciseDemoMeta("Reverse Pec Deck", "Inhale returning forward", "Exhale sweeping wide", true, "Sweeping Arms Wide", "Returning Slowly", "Rear-Delt Squeeze")
+    "gym_standing_bb_ohp" -> ExerciseDemoMeta("Standing BB OHP", "Inhale at collarbone", "Exhale pressing overhead", true, "Pressing Overhead", "Lowering to Chest", "Stacked Lockout")
+    // Gym Biceps
+    "gym_incline_db_curl" -> ExerciseDemoMeta("Incline DB Curl", "Inhale lowering slowly", "Exhale curling up", true, "Curling Up", "Lowering Slowly", "Top Squeeze")
+    "gym_ez_preacher_curl" -> ExerciseDemoMeta("Preacher Curl", "Inhale lowering slowly", "Exhale curling up", true, "Curling Up", "Controlled Lower", "Peak Squeeze")
+    "gym_cable_hammer_curl" -> ExerciseDemoMeta("Cable Hammer Curl", "Inhale lowering rope", "Exhale curling up", true, "Curling Up", "Lowering Slowly", "Top Squeeze")
+    "gym_concentration_curl" -> ExerciseDemoMeta("Concentration Curl", "Inhale lowering slowly", "Exhale curling to shoulder", true, "Curling Up", "Lowering Slowly", "Peak Squeeze")
+    // Gym Triceps
+    "gym_ez_skull_crusher" -> ExerciseDemoMeta("Lying Skull Crusher", "Inhale lowering to forehead", "Exhale extending up", false, "Lowering to Forehead", "Extending Up", "Controlled Stretch")
+    "gym_cable_overhead_ext" -> ExerciseDemoMeta("Overhead Cable Ext", "Inhale bending behind head", "Exhale extending forward", true, "Extending Forward", "Returning Behind Head", "Peak Extension")
+    "gym_vbar_pushdown" -> ExerciseDemoMeta("V-Bar Pushdown", "Inhale returning up", "Exhale pressing down", true, "Pressing Down", "Controlled Return", "Bottom Squeeze")
+    "gym_db_kickback" -> ExerciseDemoMeta("DB Kickback", "Inhale bending elbow", "Exhale extending back", true, "Extending Back", "Lowering to 90°", "Tricep Squeeze")
+    // Gym Forearms
+    "gym_reverse_wrist_curl" -> ExerciseDemoMeta("Reverse Wrist Curl", "Calm inhale", "Calm exhale", true, "Lifting Knuckles", "Lowering Slowly", "Top Hold")
+    "gym_plate_pinch_hold" -> ExerciseDemoMeta("Plate Pinch Hold", "Slow nasal inhale", "Steady nasal exhale", true, "Isometric Pinch Hold", "Isometric Pinch Hold", "Level Shoulders", isIsometric = true)
+    "gym_behind_back_wrist_curl" -> ExerciseDemoMeta("Behind-Back Curl", "Steady inhale", "Steady exhale", true, "Curling Knuckles Up", "Lowering Slowly", "Top Squeeze")
+    "gym_kb_suitcase_carry" -> ExerciseDemoMeta("Suitcase Carry", "Steady nasal inhale", "Braced steady exhale", true, "Level Loaded Walk", "Level Loaded Walk", "Anti-Tilt Brace", isIsometric = true)
+    // Gym Legs
+    "gym_barbell_back_squat" -> ExerciseDemoMeta("Barbell Back Squat", "Inhale sitting back", "Exhale driving tall", false, "Sitting Down & Back", "Driving Up", "Parallel Depth")
+    "gym_bulgarian_split_squat" -> ExerciseDemoMeta("Bulgarian Split Squat", "Inhale lowering down", "Exhale driving up", false, "Lowering Rear Knee", "Driving Through Front Foot", "90° / 90° Split")
+    "gym_seated_leg_curl" -> ExerciseDemoMeta("Seated Leg Curl", "Inhale returning up", "Exhale curling down", true, "Curling Heels Under", "Controlled Return", "Hamstring Squeeze")
+    "gym_standing_db_calf_raise" -> ExerciseDemoMeta("Elevated Calf Raise", "Inhale lowering heels", "Exhale lifting high", true, "Rising on Toes", "Lowering Slowly", "Top Pause")
+    // Gym Core
+    "gym_cable_kneeling_crunch" -> ExerciseDemoMeta("Kneeling Cable Crunch", "Inhale rising up", "Exhale curling ribs down", true, "Curling Ribs Down", "Rising Slowly", "Ab Squeeze")
+    "gym_hanging_tuck" -> ExerciseDemoMeta("Hanging Knee Tuck", "Inhale lowering legs", "Exhale tucking knees", true, "Tucking Knees Up", "Lowering Slowly", "Pelvic Curl")
+    "gym_knee_ab_rollout" -> ExerciseDemoMeta("Ab Wheel Rollout", "Inhale rolling forward", "Exhale pulling back", false, "Rolling Out Flat", "Pulling Back In", "Braced Extension")
+    "gym_cable_woodchopper" -> ExerciseDemoMeta("Cable Woodchopper", "Inhale returning high", "Exhale chopping down", true, "Chopping Diagonally", "Returning High", "Oblique Pivot")
+    // Gym Full Body
+    "gym_trap_bar_deadlift" -> ExerciseDemoMeta("Trap-Bar Deadlift", "Inhale setting brace", "Exhale standing tall", false, "Hinging Back", "Pushing Floor Away", "Neutral Spine Hold")
+    "gym_db_thruster" -> ExerciseDemoMeta("DB Thruster", "Inhale squatting down", "Exhale driving into press", true, "Squat to Press", "Lowering to Shoulders", "Overhead Stack")
+    "gym_kb_clean_press" -> ExerciseDemoMeta("KB Clean & Press", "Inhale on reset", "Exhale on drive & press", true, "Clean & Press", "Controlled Return", "Top Lock Control")
+    "gym_loaded_march" -> ExerciseDemoMeta("Loaded Power March", "Steady rhythmic inhale", "Steady rhythmic exhale", true, "Alternating Knee Drive", "Alternating Knee Drive", "Tall Posture", isIsometric = true)
+    // Home Chest/Upper/Shoulders
+    "home_tempo_pushup" -> ExerciseDemoMeta("Tempo Push-Up", "Inhale lowering chest", "Exhale pressing up", false, "Slow 3s Lower", "Pressing Up", "Bottom Hover")
+    "home_diamond_pushup" -> ExerciseDemoMeta("Diamond Push-Up", "Inhale lowering chest", "Exhale pressing up", false, "Lowering to Hands", "Pressing Up", "Close Hover")
+    "home_pike_pushup" -> ExerciseDemoMeta("Pike Push-Up", "Inhale lowering head", "Exhale pressing to V", false, "Lowering Toward Floor", "Pressing to Inverted V", "Bottom Control")
+    // Home Back & Posture
+    "home_towel_door_row" -> ExerciseDemoMeta("Towel Door Row", "Inhale leaning back", "Exhale pulling in", true, "Pulling Chest In", "Leaning Back Slowly", "Back Squeeze")
+    "home_prone_swimmer" -> ExerciseDemoMeta("Prone Swimmer", "Calm continuous inhale", "Calm continuous exhale", true, "Sweeping Back", "Reaching Forward", "Upper-Back Hold")
+    "home_wall_angel" -> ExerciseDemoMeta("Wall Angel", "Inhale gliding up", "Exhale gliding down", false, "Gliding Arms Up", "Gliding Down", "Overhead Pause")
+    // Home Arms & Forearms
+    "home_backpack_curl" -> ExerciseDemoMeta("Backpack Curl", "Inhale lowering slowly", "Exhale curling up", true, "Curling Up", "Lowering Slowly", "Top Squeeze")
+    "home_towel_grip_squeeze" -> ExerciseDemoMeta("Towel Twist Squeeze", "Slow nasal inhale", "Slow nasal exhale", true, "Wringing Towel", "Reversing Twist", "Grip Squeeze")
+    // Home Lower & Legs
+    "home_split_squat" -> ExerciseDemoMeta("Static Split Squat", "Inhale lowering down", "Exhale driving tall", false, "Lowering Rear Knee", "Driving Up", "90° / 90° Split")
+    "home_single_leg_bridge" -> ExerciseDemoMeta("1-Leg Glute Bridge", "Inhale lowering hips", "Exhale lifting hips", true, "Driving Through Heel", "Lowering Softly", "Level Hip Ramp")
+    "home_cossack_lunge" -> ExerciseDemoMeta("Side Lateral Lunge", "Inhale shifting sideways", "Exhale pressing center", false, "Shifting Sideways", "Returning Center", "Side Lunge Hold")
+    "home_single_calf_step" -> ExerciseDemoMeta("1-Leg Step Calf Raise", "Inhale lowering heel", "Exhale lifting high", true, "Rising High", "Lowering Slowly", "Top Pause")
+    // Home Core
+    "home_side_plank" -> ExerciseDemoMeta("Side Forearm Plank", "Slow nasal inhale", "Steady nasal exhale", true, "Side Plank Brace", "Side Plank Brace", "Zero Hip Sag", isIsometric = true)
+    "home_hollow_tuck" -> ExerciseDemoMeta("Hollow Body Tuck", "Controlled inhale", "Controlled exhale", true, "Hollow Tuck Brace", "Hollow Tuck Brace", "Flat Lower Back", isIsometric = true)
+    "home_slow_bicycle" -> ExerciseDemoMeta("Slow Bicycle March", "Inhale switching", "Exhale rotating chest", true, "Alternating Rotation", "Alternating Rotation", "Core Control", isIsometric = true)
+    "home_bear_shoulder_tap" -> ExerciseDemoMeta("Bear Shoulder Tap", "Inhale resetting palm", "Exhale tapping shoulder", true, "Tapping Opposite Shoulder", "Returning Quietly", "Hips Level")
+    // Home Full Body
+    "home_step_burpee" -> ExerciseDemoMeta("Step-Back Burpee", "Inhale stepping in", "Exhale stepping back & up", true, "Step-Back Flow", "Stand & Reach", "Crisp Plank")
+    "home_high_knee_march" -> ExerciseDemoMeta("High-Knee Jack", "Steady rhythmic inhale", "Steady rhythmic exhale", true, "Rhythmic Knee Drive", "Rhythmic Knee Drive", "Tall Posture", isIsometric = true)
+    // Home Mobility
+    "home_thread_needle" -> ExerciseDemoMeta("Thread-the-Needle", "Inhale opening up", "Exhale threading under", true, "Threading Under Chest", "Opening Skyward", "Calm Stretch")
+    "home_90_90_hip_flow" -> ExerciseDemoMeta("90/90 Hip Switch", "Inhale lifting knees", "Exhale settling side", true, "Switching Knees Over", "Flowing Back", "90/90 Pause")
+    else -> ExerciseDemoMeta(
+        badgeLabel = archetype.label,
+        inhalePhase = archetype.inhalePhase,
+        exhalePhase = archetype.exhalePhase,
+        exhaleOnOutbound = archetype.exhaleOnOutbound,
+        outboundLabel = archetype.outboundLabel,
+        returnLabel = archetype.returnLabel,
+        peakLabel = archetype.peakLabel,
+        isIsometric = archetype == AnimationArchetype.PLANK ||
+            archetype == AnimationArchetype.WALL_SIT ||
+            archetype == AnimationArchetype.CARRY
+    )
+}
 
 internal fun DrawScope.drawExerciseForm(
     archetype: AnimationArchetype,
@@ -19,543 +112,114 @@ internal fun DrawScope.drawExerciseForm(
     palette: RigPalette
 ) {
     val r = RigCanvas(this, palette, size.width, size.height, t)
-    val id = exerciseId.lowercase()
-    when (archetype) {
-        AnimationArchetype.SQUAT -> r.drawSquat(isGoblet = id.contains("goblet"))
-        AnimationArchetype.HINGE -> r.drawHinge(isSumo = id.contains("sumo"))
-        AnimationArchetype.LEG_PRESS -> r.drawLegPress()
-        AnimationArchetype.LUNGE -> r.drawLunge()
-        AnimationArchetype.CALF_RAISE -> r.drawCalfRaise()
-        AnimationArchetype.WALL_SIT -> r.drawWallSit()
-        AnimationArchetype.PUSH -> r.drawPushUp()
-        AnimationArchetype.BENCH_PRESS -> r.drawBenchPress(isIncline = id.contains("incline"))
-        AnimationArchetype.CHEST_FLY -> r.drawChestFly()
-        AnimationArchetype.LAT_PULLDOWN -> r.drawLatPulldown()
-        AnimationArchetype.PULL -> r.drawSeatedRow()
-        AnimationArchetype.BENT_ROW -> r.drawOneArmRow()
-        AnimationArchetype.FACE_PULL -> r.drawFacePull()
-        AnimationArchetype.OVERHEAD_PRESS -> r.drawOverheadPress()
-        AnimationArchetype.LATERAL -> r.drawLateralRaise()
-        AnimationArchetype.CURL -> r.drawCurl(isHammer = id.contains("hammer"))
-        AnimationArchetype.PUSHDOWN -> r.drawTricepPushdown()
-        AnimationArchetype.EXTENSION -> r.drawOverheadTricepExt()
-        AnimationArchetype.WRIST_CURL -> r.drawWristCurl()
-        AnimationArchetype.CARRY -> r.drawFarmersCarry(phase)
-        AnimationArchetype.PLANK -> r.drawPlank()
-        AnimationArchetype.PALLOF_PRESS -> r.drawPallofPress()
-        AnimationArchetype.KNEE_RAISE -> r.drawKneeRaise()
-        AnimationArchetype.CRUNCH -> r.drawCrunch()
-        AnimationArchetype.GLUTE_BRIDGE -> r.drawGluteBridge()
-        AnimationArchetype.DEAD_BUG -> r.drawDeadBug()
-        AnimationArchetype.BIRD_DOG -> r.drawBirdDog()
-        AnimationArchetype.PRONE_PULL -> r.drawPronePull()
-        AnimationArchetype.LUNGE_ROTATION -> r.drawLungeRotation()
-        AnimationArchetype.MOBILITY -> r.drawCatCow()
-        AnimationArchetype.SUN_FLOW -> r.drawSunFlow(phase)
-        AnimationArchetype.MOUNTAIN_CLIMBER -> r.drawMountainClimber(phase)
-        AnimationArchetype.CARDIO -> r.drawJumpingJack()
+    when (exerciseId.lowercase()) {
+        // Gym Chest (4)
+        "gym_flat_db_press" -> r.drawFlatDbPress()
+        "gym_incline_bb_press" -> r.drawInclineBbPress()
+        "gym_pec_deck_fly" -> r.drawPecDeckFly()
+        "gym_low_high_cable_fly" -> r.drawLowHighCableFly()
+        // Gym Back (4)
+        "gym_chest_supported_row" -> r.drawChestSupportedRow()
+        "gym_neutral_lat_pulldown" -> r.drawLatPulldown()
+        "gym_straight_arm_pulldown" -> r.drawStraightArmPulldown()
+        "gym_single_arm_cable_row" -> r.drawSingleArmCableRow()
+        // Gym Shoulders (4)
+        "gym_arnold_press" -> r.drawArnoldPress()
+        "gym_cable_lateral_raise" -> r.drawCableLateralRaise()
+        "gym_reverse_pec_deck" -> r.drawReversePecDeck()
+        "gym_standing_bb_ohp" -> r.drawStandingBbOhp()
+        // Gym Biceps (4)
+        "gym_incline_db_curl" -> r.drawInclineDbCurl()
+        "gym_ez_preacher_curl" -> r.drawPreacherCurl()
+        "gym_cable_hammer_curl" -> r.drawCableHammerCurl()
+        "gym_concentration_curl" -> r.drawConcentrationCurl()
+        // Gym Triceps (4)
+        "gym_ez_skull_crusher" -> r.drawLyingSkullCrusher()
+        "gym_cable_overhead_ext" -> r.drawCableOverheadExt()
+        "gym_vbar_pushdown" -> r.drawTricepPushdown()
+        "gym_db_kickback" -> r.drawDbKickback()
+        // Gym Forearms (4)
+        "gym_reverse_wrist_curl" -> r.drawWristCurl(isReverse = true)
+        "gym_plate_pinch_hold" -> r.drawPlatePinchHold()
+        "gym_behind_back_wrist_curl" -> r.drawBehindBackWristCurl()
+        "gym_kb_suitcase_carry" -> r.drawSuitcaseCarry(phase)
+        // Gym Legs (4)
+        "gym_barbell_back_squat" -> r.drawBackSquat()
+        "gym_bulgarian_split_squat" -> r.drawBulgarianSplitSquat()
+        "gym_seated_leg_curl" -> r.drawSeatedLegCurl()
+        "gym_standing_db_calf_raise" -> r.drawCalfRaise(withRail = true)
+        // Gym Abs & Core (4)
+        "gym_cable_kneeling_crunch" -> r.drawCableKneelingCrunch()
+        "gym_hanging_tuck" -> r.drawHangingKneeTuck()
+        "gym_knee_ab_rollout" -> r.drawAbWheelRollout()
+        "gym_cable_woodchopper" -> r.drawCableWoodchopper()
+        // Gym Full Body (4)
+        "gym_trap_bar_deadlift" -> r.drawTrapBarDeadlift()
+        "gym_db_thruster" -> r.drawDbThruster(phase)
+        "gym_kb_clean_press" -> r.drawKbCleanPress(phase)
+        "gym_loaded_march" -> r.drawLoadedMarch(phase)
+        // Home Chest / Upper / Shoulders (3)
+        "home_tempo_pushup" -> r.drawPushUp(isDiamond = false)
+        "home_diamond_pushup" -> r.drawPushUp(isDiamond = true)
+        "home_pike_pushup" -> r.drawPikePushUp()
+        // Home Back & Posture (3)
+        "home_towel_door_row" -> r.drawTowelDoorRow()
+        "home_prone_swimmer" -> r.drawProneSwimmer()
+        "home_wall_angel" -> r.drawWallAngel()
+        // Home Arms & Forearms (2)
+        "home_backpack_curl" -> r.drawBackpackCurl()
+        "home_towel_grip_squeeze" -> r.drawTowelGripSqueeze()
+        // Home Lower Body & Legs (4)
+        "home_split_squat" -> r.drawSplitSquat()
+        "home_single_leg_bridge" -> r.drawSingleLegBridge()
+        "home_cossack_lunge" -> r.drawLateralLunge()
+        "home_single_calf_step" -> r.drawSingleCalfStep()
+        // Home Abs & Core (4)
+        "home_side_plank" -> r.drawSidePlank()
+        "home_hollow_tuck" -> r.drawHollowTuckHold()
+        "home_slow_bicycle" -> r.drawSlowBicycle(phase)
+        "home_bear_shoulder_tap" -> r.drawBearShoulderTap()
+        // Home Full Body (2)
+        "home_step_burpee" -> r.drawStepBackBurpee(phase)
+        "home_high_knee_march" -> r.drawHighKneeJack(phase)
+        // Home Mobility (2)
+        "home_thread_needle" -> r.drawThreadNeedle()
+        "home_90_90_hip_flow" -> r.draw9090HipFlow()
+        // Archetype fallbacks for custom Admin-created exercises
+        else -> when (archetype) {
+            AnimationArchetype.SQUAT -> r.drawSquatFallback()
+            AnimationArchetype.HINGE -> r.drawTrapBarDeadlift()
+            AnimationArchetype.LEG_PRESS -> r.drawLegPressFallback()
+            AnimationArchetype.LUNGE -> r.drawSplitSquat()
+            AnimationArchetype.CALF_RAISE -> r.drawCalfRaise(withRail = true)
+            AnimationArchetype.WALL_SIT -> r.drawWallSitFallback()
+            AnimationArchetype.PUSH -> r.drawPushUp(isDiamond = false)
+            AnimationArchetype.BENCH_PRESS -> r.drawFlatDbPress()
+            AnimationArchetype.CHEST_FLY -> r.drawPecDeckFly()
+            AnimationArchetype.LAT_PULLDOWN -> r.drawLatPulldown()
+            AnimationArchetype.PULL -> r.drawSingleArmCableRow()
+            AnimationArchetype.BENT_ROW -> r.drawChestSupportedRow()
+            AnimationArchetype.FACE_PULL -> r.drawFacePullFallback()
+            AnimationArchetype.OVERHEAD_PRESS -> r.drawStandingBbOhp()
+            AnimationArchetype.LATERAL -> r.drawCableLateralRaise()
+            AnimationArchetype.CURL -> r.drawInclineDbCurl()
+            AnimationArchetype.PUSHDOWN -> r.drawTricepPushdown()
+            AnimationArchetype.EXTENSION -> r.drawCableOverheadExt()
+            AnimationArchetype.WRIST_CURL -> r.drawWristCurl(isReverse = false)
+            AnimationArchetype.CARRY -> r.drawSuitcaseCarry(phase)
+            AnimationArchetype.PLANK -> r.drawPlank()
+            AnimationArchetype.PALLOF_PRESS -> r.drawPallofPress()
+            AnimationArchetype.KNEE_RAISE -> r.drawHangingKneeTuck()
+            AnimationArchetype.CRUNCH -> r.drawCrunch()
+            AnimationArchetype.GLUTE_BRIDGE -> r.drawGluteBridge()
+            AnimationArchetype.DEAD_BUG -> r.drawDeadBug()
+            AnimationArchetype.BIRD_DOG -> r.drawBirdDog()
+            AnimationArchetype.PRONE_PULL -> r.drawProneSwimmer()
+            AnimationArchetype.LUNGE_ROTATION -> r.drawThreadNeedle()
+            AnimationArchetype.MOBILITY -> r.drawCatCow()
+            AnimationArchetype.SUN_FLOW -> r.drawSunFlow(phase)
+            AnimationArchetype.MOUNTAIN_CLIMBER -> r.drawMountainClimber(phase)
+            AnimationArchetype.CARDIO -> r.drawJumpingJack()
+        }
     }
-}
-
-// ---------- Lower Body & Squat/Hinge ----------
-
-private fun RigCanvas.drawSquat(isGoblet: Boolean) {
-    val cx = w * 0.50f
-    val ankle = Offset(cx + 0.02f * u, floorY - limbW * 0.4f)
-    // Hip moves down & back along natural squat track while tibia/femur stay rigid
-    val hip = Offset(ankle.x - (0.04f + 0.21f * t) * u, ankle.y - (shin + thigh - 0.02f * u) + 0.24f * u * t)
-    val knee = solveIk(ankle, hip, shin, thigh, bendSign = +1f)
-    val torsoLean = (-PI / 2f + 0.08f + 0.42f * t).toFloat()
-    val shoulder = pointAlong(hip, torsoLean, torso)
-
-    // Midfoot vertical balance guide
-    guideLine(Offset(ankle.x + 0.04f * u, floorY), Offset(ankle.x + 0.04f * u, h * 0.14f))
-    guideLine(hip, shoulder)
-    halo(Offset((hip.x + knee.x) / 2f, (hip.y + knee.y) / 2f), 0.09f * u)
-    halo(hip, 0.075f * u)
-
-    foot(ankle, 1f)
-    limb(ankle, knee)
-    limb(knee, hip)
-    torso(hip, shoulder)
-    if (isGoblet) {
-        val hand = Offset(shoulder.x + 0.11f * u, shoulder.y + 0.07f * u)
-        val elbow = solveIk(shoulder, hand, upperArm, forearm, bendSign = -1f)
-        limb(shoulder, elbow); limb(elbow, hand)
-        dumbbell(hand, 0.042f * u)
-    } else {
-        val hand = Offset(shoulder.x + (0.06f + 0.22f * t) * u, shoulder.y + (0.20f - 0.19f * t) * u)
-        val elbow = solveIk(shoulder, hand, upperArm, forearm, bendSign = -1f)
-        limb(shoulder, elbow); limb(elbow, hand)
-    }
-    headFromTorso(hip, shoulder, 1f)
-    joint(hip); joint(knee); joint(shoulder)
-}
-
-private fun RigCanvas.drawHinge(isSumo: Boolean) {
-    val ankle = Offset(w * 0.48f, floorY - limbW * 0.4f)
-    val hipBack = if (isSumo) 0.19f else 0.23f
-    val kneeDrop = if (isSumo) 0.14f else 0.05f
-    val hip = Offset(ankle.x - (0.02f + hipBack * t) * u, ankle.y - (shin + thigh - 0.02f * u) + kneeDrop * u * t)
-    val knee = solveIk(ankle, hip, shin, thigh, bendSign = +1f)
-    val leanMax = if (isSumo) 0.72f else 1.12f
-    val shoulder = pointAlong(hip, (-PI / 2f + 0.05f + leanMax * t).toFloat(), torso)
-    // Weight hangs vertically close to shins/thighs
-    val hand = Offset(ankle.x + 0.05f * u, shoulder.y + (upperArm + forearm - 0.02f * u))
-
-    guideLine(hip, shoulder)
-    guideLine(Offset(hand.x, floorY), Offset(hand.x, shoulder.y), color = p.joint.copy(alpha = 0.55f), widthDp = 1.5f)
-    halo(hip, 0.095f * u)
-    halo(Offset((hip.x + knee.x) / 2f, (hip.y + knee.y) / 2f), 0.08f * u)
-
-    foot(ankle, 1f)
-    limb(ankle, knee); limb(knee, hip)
-    torso(hip, shoulder)
-    limb(shoulder, hand)
-    if (isSumo) kettlebell(hand) else dumbbell(hand, 0.044f * u)
-    headFromTorso(hip, shoulder, 1f)
-    joint(hip); joint(knee); joint(shoulder)
-}
-
-private fun RigCanvas.drawLegPress() {
-    val seatHip = Offset(w * 0.34f, floorY - 0.18f * u)
-    val backAngle = (-PI * 0.72f).toFloat()
-    val shoulder = pointAlong(seatHip, backAngle, torso)
-    // Backrest & seat
-    equipmentBox(Offset(seatHip.x - 0.28f * u, shoulder.y - 0.04f * u), Size(0.03f * u, 0.28f * u))
-    limb(Offset(seatHip.x - 0.22f * u, shoulder.y), Offset(seatHip.x - 0.02f * u, seatHip.y + 0.04f * u), p.equipment, 0.042f * u)
-    // Sled platform moving diagonally at 38°
-    val sledDist = (0.31f + 0.18f * t) * u
-    val ankle = Offset(seatHip.x + cos(-0.62f) * sledDist, seatHip.y + sin(-0.62f) * sledDist)
-    val knee = solveIk(seatHip, ankle, thigh, shin, bendSign = -1f)
-    // Diagonal track
-    guideLine(
-        Offset(seatHip.x + 0.18f * u, seatHip.y - 0.12f * u),
-        Offset(seatHip.x + 0.48f * u, seatHip.y - 0.34f * u),
-        color = p.equipment
-    )
-    val plateA = Offset(ankle.x - 0.06f * u, ankle.y - 0.09f * u)
-    val plateB = Offset(ankle.x + 0.08f * u, ankle.y + 0.10f * u)
-    limb(plateA, plateB, p.equipment, 0.048f * u)
-    guideLine(seatHip, shoulder)
-    halo(Offset((seatHip.x + knee.x) / 2f, (seatHip.y + knee.y) / 2f), 0.09f * u)
-
-    torso(seatHip, shoulder)
-    limb(seatHip, knee); limb(knee, ankle)
-    headFromTorso(seatHip, shoulder, 1f)
-    joint(seatHip); joint(knee); joint(ankle)
-}
-
-private fun RigCanvas.drawLunge() {
-    val frontAnkle = Offset(w * 0.61f, floorY - limbW * 0.4f)
-    val backAnkle = Offset(w * 0.32f, floorY - limbW * 0.4f - 0.03f * u * t)
-    val hip = Offset(w * 0.46f, floorY - (shin + thigh - 0.04f * u) + 0.18f * u * t)
-    val frontKnee = solveIk(frontAnkle, hip, shin, thigh, bendSign = +1f)
-    val backKnee = solveIk(backAnkle, hip, shin, thigh, bendSign = +1f)
-    val shoulder = Offset(hip.x + 0.02f * u, hip.y - torso)
-
-    guideLine(frontAnkle, Offset(frontAnkle.x, h * 0.14f))
-    halo(Offset((hip.x + frontKnee.x) / 2f, (hip.y + frontKnee.y) / 2f), 0.09f * u)
-
-    farLimb(backAnkle, backKnee); farLimb(backKnee, hip)
-    foot(backAnkle, 0.85f, color = p.bodyBack)
-    foot(frontAnkle, 1f)
-    limb(frontAnkle, frontKnee); limb(frontKnee, hip)
-    torso(hip, shoulder)
-    // Hands on hips
-    limb(shoulder, Offset(hip.x + 0.06f * u, shoulder.y + 0.15f * u))
-    limb(Offset(hip.x + 0.06f * u, shoulder.y + 0.15f * u), hip)
-    headFromTorso(hip, shoulder, 1f)
-    joint(hip); joint(frontKnee); joint(backKnee); joint(shoulder)
-}
-
-private fun RigCanvas.drawCalfRaise() {
-    val cx = w * 0.50f
-    // Raised step edge
-    equipmentBox(Offset(cx - 0.16f * u, floorY - 0.07f * u), Size(0.24f * u, 0.07f * u))
-    val ballFoot = Offset(cx + 0.04f * u, floorY - 0.07f * u)
-    val lift = 0.075f * u * t
-    val ankle = Offset(cx - 0.02f * u, floorY - 0.08f * u - lift)
-    val knee = Offset(ankle.x, ankle.y - shin)
-    val hip = Offset(ankle.x, knee.y - thigh)
-    val shoulder = Offset(ankle.x, hip.y - torso)
-
-    guideLine(Offset(ankle.x, floorY - 0.07f * u), Offset(ankle.x, h * 0.10f))
-    halo(Offset(ankle.x - 0.02f * u, ankle.y - shin * 0.55f), 0.085f * u)
-
-    // Foot pivoting smoothly at ball of foot
-    limb(ballFoot, ankle, p.body, limbW * 0.9f)
-    limb(ankle, knee); limb(knee, hip)
-    torso(hip, shoulder)
-    val hand = Offset(shoulder.x + 0.01f * u, hip.y + 0.04f * u)
-    limb(shoulder, hand); dumbbell(hand, 0.032f * u)
-    headFromTorso(hip, shoulder, 1f)
-    joint(ankle); joint(hip); joint(shoulder)
-}
-
-private fun RigCanvas.drawWallSit() {
-    val wallX = w * 0.36f
-    // Vertical wall
-    equipmentBox(Offset(wallX - 0.05f * u, h * 0.08f), Size(0.05f * u, floorY - h * 0.08f))
-    val breath = 0.008f * u * t
-    val hip = Offset(wallX + 0.03f * u, floorY - shin - 0.01f * u)
-    val shoulder = Offset(hip.x, hip.y - torso + breath)
-    val ankle = Offset(hip.x + thigh + 0.02f * u, floorY - limbW * 0.4f)
-    val knee = Offset(ankle.x - 0.01f * u, hip.y)
-
-    guideLine(ankle, Offset(ankle.x, hip.y - 0.04f * u))
-    guideLine(hip, shoulder)
-    halo(Offset((hip.x + knee.x) / 2f, hip.y), 0.095f * u)
-
-    foot(ankle, 1f)
-    limb(ankle, knee); limb(knee, hip)
-    torso(hip, shoulder)
-    // Arms crossed or resting clear of knees
-    val hand = Offset(shoulder.x + 0.16f * u, shoulder.y + 0.12f * u)
-    val elbow = solveIk(shoulder, hand, upperArm, forearm, bendSign = -1f)
-    limb(shoulder, elbow); limb(elbow, hand)
-    headFromTorso(hip, shoulder, 1f)
-    joint(hip); joint(knee); joint(ankle); joint(shoulder)
-}
-
-// ---------- Push & Upper Pressing ----------
-
-private fun RigCanvas.drawPushUp() {
-    mat(w * 0.14f, w * 0.86f)
-    val ankle = Offset(w * 0.22f, floorY - 0.04f * u)
-    val hand = Offset(w * 0.72f, floorY - 0.02f * u)
-    // Rigid plank body pivots around ankle as chest lowers toward floor
-    val bodyLen = shin + thigh + torso
-    val angle = (-0.37f + 0.24f * t)
-    val hip = pointAlong(ankle, angle, shin + thigh)
-    val shoulder = pointAlong(ankle, angle, bodyLen)
-    val elbow = solveIk(shoulder, hand, upperArm, forearm, bendSign = +1f)
-
-    guideLine(ankle, Offset(shoulder.x + 0.12f * u, shoulder.y + sin(angle) * 0.12f * u))
-    halo(shoulder, 0.085f * u)
-    halo(elbow, 0.055f * u)
-
-    limb(ankle, hip); torso(hip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    // Toes tucked cleanly
-    limb(ankle, Offset(ankle.x - 0.01f * u, floorY))
-    headFromTorso(hip, shoulder, 1f)
-    joint(hip); joint(shoulder); joint(elbow)
-}
-
-private fun RigCanvas.drawBenchPress(isIncline: Boolean) {
-    val hip = Offset(w * 0.42f, floorY - 0.24f * u)
-    val angle = if (isIncline) (-PI * 0.82f).toFloat() else (-PI).toFloat()
-    val shoulder = pointAlong(hip, angle, torso)
-    // Bench pad & legs
-    val padStart = Offset(hip.x + 0.06f * u, hip.y + 0.03f * u)
-    val padEnd = Offset(shoulder.x - 0.06f * u, shoulder.y + 0.03f * u)
-    limb(padStart, padEnd, p.equipment, 0.046f * u)
-    limb(Offset(padStart.x - 0.02f * u, padStart.y), Offset(padStart.x - 0.02f * u, floorY), p.equipment, 0.03f * u)
-    limb(Offset(padEnd.x + 0.04f * u, padEnd.y), Offset(padEnd.x + 0.04f * u, floorY), p.equipment, 0.03f * u)
-
-    val knee = Offset(hip.x + 0.18f * u, hip.y + 0.02f * u)
-    val ankle = Offset(knee.x + 0.02f * u, floorY - limbW * 0.4f)
-    // Vertical bar/dumbbell path directly above shoulders
-    val topY = shoulder.y - (upperArm + forearm - 0.02f * u)
-    val bottomY = shoulder.y - 0.05f * u
-    val hand = Offset(shoulder.x + if (isIncline) 0.02f * u else 0.07f * u * t, topY + (bottomY - topY) * t)
-    val elbow = solveIk(shoulder, hand, upperArm, forearm, bendSign = +1f)
-
-    guideLine(Offset(hand.x, topY - 0.04f * u), Offset(hand.x, bottomY + 0.02f * u))
-    halo(shoulder, 0.09f * u)
-
-    foot(ankle, 1f)
-    limb(hip, knee); limb(knee, ankle)
-    torso(hip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    if (isIncline) dumbbell(hand, 0.042f * u) else barbellPlate(hand, 0.065f * u)
-    headFromTorso(hip, shoulder, 0f)
-    joint(shoulder); joint(elbow); joint(hip)
-}
-
-private fun RigCanvas.drawChestFly() {
-    val cx = w * 0.50f
-    val ankleL = Offset(cx - 0.09f * u, floorY - limbW * 0.4f)
-    val ankleR = Offset(cx + 0.09f * u, floorY - limbW * 0.4f)
-    val hip = Offset(cx, ankleL.y - (shin + thigh - 0.02f * u))
-    val shoulder = Offset(cx, hip.y - torso)
-    // Cable towers left & right
-    equipmentBox(Offset(w * 0.12f, h * 0.14f), Size(0.035f * u, floorY - h * 0.14f))
-    equipmentBox(Offset(w * 0.88f - 0.035f * u, h * 0.14f), Size(0.035f * u, floorY - h * 0.14f))
-    val armReach = (0.28f - 0.21f * t) * u
-    val lHand = Offset(cx - armReach, shoulder.y + 0.08f * u - 0.02f * u * t)
-    val rHand = Offset(cx + armReach, shoulder.y + 0.08f * u - 0.02f * u * t)
-
-    // Cables
-    limb(Offset(w * 0.14f, shoulder.y + 0.02f * u), lHand, p.equipment, 0.012f * u)
-    limb(Offset(w * 0.86f, shoulder.y + 0.02f * u), rHand, p.equipment, 0.012f * u)
-    guideLine(Offset(cx - 0.3f * u, shoulder.y + 0.06f * u), Offset(cx + 0.3f * u, shoulder.y + 0.06f * u))
-    halo(Offset(cx, shoulder.y + 0.06f * u), 0.095f * u)
-
-    foot(ankleL, -1f, 0.06f * u); foot(ankleR, 1f, 0.06f * u)
-    limb(ankleL, hip); limb(ankleR, hip)
-    torso(hip, shoulder)
-    // Softly bent elbows hugging forward
-    limb(shoulder, Offset(lHand.x - 0.03f * u, lHand.y + 0.05f * u)); limb(Offset(lHand.x - 0.03f * u, lHand.y + 0.05f * u), lHand)
-    limb(shoulder, Offset(rHand.x + 0.03f * u, rHand.y + 0.05f * u)); limb(Offset(rHand.x + 0.03f * u, rHand.y + 0.05f * u), rHand)
-    head(Offset(cx, shoulder.y - headR * 1.55f), 0f)
-    joint(shoulder); joint(hip)
-}
-
-// ---------- Back & Pulling ----------
-
-private fun RigCanvas.drawLatPulldown() {
-    val seatHip = Offset(w * 0.48f, floorY - 0.21f * u)
-    val shoulder = pointAlong(seatHip, (-PI / 2f - 0.16f).toFloat(), torso)
-    // Seat & overhead pulley frame
-    equipmentBox(Offset(seatHip.x - 0.11f * u, seatHip.y + 0.03f * u), Size(0.22f * u, 0.04f * u))
-    limb(Offset(seatHip.x, seatHip.y + 0.05f * u), Offset(seatHip.x, floorY), p.equipment, 0.032f * u)
-    val pulleyTop = Offset(w * 0.50f, h * 0.08f)
-    equipmentBox(Offset(pulleyTop.x - 0.08f * u, h * 0.04f), Size(0.16f * u, 0.04f * u))
-    val knee = Offset(seatHip.x + 0.20f * u, seatHip.y)
-    val ankle = Offset(knee.x, floorY - limbW * 0.4f)
-    // Bar travels down straight toward upper chest
-    val hand = Offset(shoulder.x + 0.06f * u, h * 0.16f + (shoulder.y - h * 0.16f + 0.04f * u) * t)
-    val elbow = solveIk(shoulder, hand, upperArm, forearm, bendSign = +1f)
-
-    limb(pulleyTop, hand, p.equipment, 0.013f * u)
-    limb(Offset(hand.x - 0.06f * u, hand.y), Offset(hand.x + 0.06f * u, hand.y), p.equipment, 0.03f * u)
-    guideLine(seatHip, shoulder)
-    halo(shoulder, 0.095f * u)
-
-    foot(ankle, 1f)
-    limb(seatHip, knee); limb(knee, ankle)
-    torso(seatHip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    headFromTorso(seatHip, shoulder, 1f)
-    joint(shoulder); joint(elbow); joint(seatHip)
-}
-
-private fun RigCanvas.drawSeatedRow() {
-    val seatHip = Offset(w * 0.36f, floorY - 0.16f * u)
-    val shoulder = Offset(seatHip.x, seatHip.y - torso)
-    val knee = Offset(seatHip.x + 0.21f * u, seatHip.y - 0.04f * u)
-    val ankle = Offset(knee.x + 0.20f * u, seatHip.y + 0.02f * u)
-    equipmentBox(Offset(seatHip.x - 0.09f * u, seatHip.y + 0.03f * u), Size(0.45f * u, 0.04f * u))
-    equipmentBox(Offset(ankle.x + 0.05f * u, h * 0.18f), Size(0.04f * u, floorY - h * 0.18f))
-
-    val hand = Offset(w * 0.68f - 0.28f * u * t, shoulder.y + 0.16f * u)
-    val elbow = solveIk(shoulder, hand, upperArm, forearm, bendSign = +1f)
-    limb(Offset(ankle.x + 0.05f * u, hand.y), hand, p.equipment, 0.013f * u)
-    guideLine(seatHip, Offset(shoulder.x, h * 0.14f))
-    halo(shoulder, 0.09f * u)
-
-    limb(seatHip, knee); limb(knee, ankle)
-    torso(seatHip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    headFromTorso(seatHip, shoulder, 1f)
-    joint(shoulder); joint(elbow); joint(seatHip)
-}
-
-private fun RigCanvas.drawOneArmRow() {
-    val benchY = floorY - 0.22f * u
-    equipmentBox(Offset(w * 0.26f, benchY), Size(0.46f * u, 0.04f * u))
-    val hip = Offset(w * 0.36f, benchY - 0.22f * u)
-    val shoulder = Offset(hip.x + torso * 0.96f, hip.y - 0.03f * u)
-    // Supporting knee on bench + far foot planted on floor
-    val supportKnee = Offset(hip.x - 0.02f * u, benchY - 0.01f * u)
-    val farAnkle = Offset(hip.x - 0.14f * u, floorY - limbW * 0.4f)
-    val supportHand = Offset(shoulder.x + 0.02f * u, benchY - 0.01f * u)
-    val rowHand = Offset(shoulder.x - 0.10f * u * t, shoulder.y + (0.29f - 0.19f * t) * u)
-    val elbow = solveIk(shoulder, rowHand, upperArm, forearm, bendSign = +1f)
-
-    guideLine(hip, shoulder)
-    halo(Offset((hip.x + shoulder.x) * 0.65f, shoulder.y), 0.09f * u)
-
-    foot(farAnkle, 1f, color = p.bodyBack)
-    farLimb(hip, farAnkle)
-    limb(hip, supportKnee); limb(supportKnee, Offset(supportKnee.x - 0.14f * u, benchY - 0.01f * u))
-    farLimb(shoulder, supportHand)
-    torso(hip, shoulder)
-    limb(shoulder, elbow); limb(elbow, rowHand)
-    dumbbell(rowHand, 0.04f * u)
-    headFromTorso(hip, shoulder, 1f)
-    joint(hip); joint(shoulder); joint(elbow)
-}
-
-private fun RigCanvas.drawFacePull() {
-    val ankle = Offset(w * 0.38f, floorY - limbW * 0.4f)
-    val hip = Offset(ankle.x, ankle.y - (shin + thigh - 0.02f * u))
-    val shoulder = Offset(ankle.x, hip.y - torso)
-    val pulleyX = w * 0.80f
-    val ropeY = shoulder.y - 0.09f * u
-    equipmentBox(Offset(pulleyX, h * 0.12f), Size(0.035f * u, floorY - h * 0.12f))
-    val hand = Offset(pulleyX - 0.16f * u - 0.24f * u * t, ropeY)
-    val elbow = Offset((shoulder.x + hand.x) / 2f - 0.04f * u * t, ropeY + 0.05f * u)
-
-    limb(Offset(pulleyX, ropeY), hand, p.equipment, 0.013f * u)
-    guideLine(ankle, Offset(ankle.x, h * 0.10f))
-    halo(Offset(shoulder.x - 0.02f * u, shoulder.y), 0.09f * u)
-
-    foot(ankle, 1f)
-    limb(ankle, hip); torso(hip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    headFromTorso(hip, shoulder, 1f)
-    joint(shoulder); joint(elbow); joint(hip)
-}
-
-// ---------- Shoulders & Arms ----------
-
-private fun RigCanvas.drawOverheadPress() {
-    val seatHip = Offset(w * 0.48f, floorY - 0.20f * u)
-    val shoulder = pointAlong(seatHip, (-PI / 2f - 0.05f).toFloat(), torso)
-    equipmentBox(Offset(seatHip.x - 0.12f * u, shoulder.y - 0.06f * u), Size(0.032f * u, 0.30f * u))
-    equipmentBox(Offset(seatHip.x - 0.09f * u, seatHip.y + 0.03f * u), Size(0.20f * u, 0.035f * u))
-    val knee = Offset(seatHip.x + 0.19f * u, seatHip.y)
-    val ankle = Offset(knee.x, floorY - limbW * 0.4f)
-    val startY = shoulder.y - 0.04f * u
-    val endY = shoulder.y - (upperArm + forearm - 0.02f * u)
-    val hand = Offset(shoulder.x + 0.04f * u * (1f - t), startY + (endY - startY) * t)
-    val elbow = solveIk(shoulder, hand, upperArm, forearm, bendSign = +1f)
-
-    guideLine(Offset(shoulder.x, floorY), Offset(shoulder.x, endY - 0.05f * u))
-    halo(shoulder, 0.09f * u)
-
-    foot(ankle, 1f)
-    limb(seatHip, knee); limb(knee, ankle)
-    torso(seatHip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    dumbbell(hand, 0.04f * u)
-    headFromTorso(seatHip, shoulder, 1f)
-    joint(shoulder); joint(elbow); joint(seatHip)
-}
-
-private fun RigCanvas.drawLateralRaise() {
-    val cx = w * 0.50f
-    val ankleL = Offset(cx - 0.07f * u, floorY - limbW * 0.4f)
-    val ankleR = Offset(cx + 0.07f * u, floorY - limbW * 0.4f)
-    val hip = Offset(cx, ankleL.y - (shin + thigh - 0.02f * u))
-    val shoulder = Offset(cx, hip.y - torso)
-    val armAngle = (PI * 0.42f * (1f - t)).toFloat()
-    val reach = upperArm + forearm * 0.94f
-    val lHand = Offset(shoulder.x - 0.06f * u - cos(armAngle) * reach, shoulder.y + sin(armAngle) * reach)
-    val rHand = Offset(shoulder.x + 0.06f * u + cos(armAngle) * reach, shoulder.y + sin(armAngle) * reach)
-
-    guideLine(Offset(cx - 0.42f * u, shoulder.y), Offset(cx + 0.42f * u, shoulder.y))
-    halo(Offset(shoulder.x - 0.06f * u, shoulder.y), 0.07f * u)
-    halo(Offset(shoulder.x + 0.06f * u, shoulder.y), 0.07f * u)
-
-    foot(ankleL, -1f, 0.06f * u); foot(ankleR, 1f, 0.06f * u)
-    limb(ankleL, hip); limb(ankleR, hip)
-    torso(hip, shoulder)
-    limb(Offset(shoulder.x - 0.05f * u, shoulder.y), lHand)
-    limb(Offset(shoulder.x + 0.05f * u, shoulder.y), rHand)
-    dumbbell(lHand, 0.032f * u); dumbbell(rHand, 0.032f * u)
-    head(Offset(cx, shoulder.y - headR * 1.55f), 0f)
-    joint(shoulder); joint(hip)
-}
-
-private fun RigCanvas.drawCurl(isHammer: Boolean) {
-    val ankle = Offset(w * 0.46f, floorY - limbW * 0.4f)
-    val hip = Offset(ankle.x, ankle.y - (shin + thigh - 0.02f * u))
-    val shoulder = Offset(ankle.x, hip.y - torso)
-    val elbow = Offset(shoulder.x + 0.01f * u, shoulder.y + upperArm)
-    val angle = (PI * 0.48f - PI * 0.88f * t).toFloat()
-    val hand = pointAlong(elbow, angle, forearm)
-
-    guideLine(ankle, Offset(ankle.x, h * 0.12f))
-    halo(Offset(shoulder.x + 0.025f * u, shoulder.y + upperArm * 0.55f), 0.08f * u)
-
-    foot(ankle, 1f)
-    limb(ankle, hip); torso(hip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    if (isHammer) {
-        equipmentBox(Offset(hand.x - 0.022f * u, hand.y - 0.048f * u), Size(0.044f * u, 0.096f * u))
-    } else {
-        dumbbell(hand, 0.038f * u)
-    }
-    headFromTorso(hip, shoulder, 1f)
-    joint(shoulder); joint(elbow); joint(hip)
-}
-
-private fun RigCanvas.drawTricepPushdown() {
-    val ankle = Offset(w * 0.42f, floorY - limbW * 0.4f)
-    val hip = Offset(ankle.x, ankle.y - (shin + thigh - 0.02f * u))
-    val shoulder = pointAlong(hip, (-PI / 2f + 0.12f).toFloat(), torso)
-    val elbow = Offset(shoulder.x + 0.02f * u, shoulder.y + upperArm)
-    val angle = (-0.52f + 1.98f * t)
-    val hand = pointAlong(elbow, angle, forearm)
-    val pulley = Offset(w * 0.62f, h * 0.08f)
-    equipmentBox(Offset(pulley.x + 0.04f * u, h * 0.08f), Size(0.035f * u, floorY - h * 0.08f))
-
-    limb(pulley, hand, p.equipment, 0.013f * u)
-    guideLine(hip, Offset(shoulder.x, h * 0.12f))
-    halo(Offset(shoulder.x - 0.02f * u, shoulder.y + upperArm * 0.55f), 0.075f * u)
-
-    foot(ankle, 1f)
-    limb(ankle, hip); torso(hip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    headFromTorso(hip, shoulder, 1f)
-    joint(shoulder); joint(elbow); joint(hip)
-}
-
-private fun RigCanvas.drawOverheadTricepExt() {
-    val ankle = Offset(w * 0.48f, floorY - limbW * 0.4f)
-    val hip = Offset(ankle.x, ankle.y - (shin + thigh - 0.02f * u))
-    val shoulder = Offset(ankle.x, hip.y - torso)
-    val elbow = Offset(shoulder.x, shoulder.y - upperArm)
-    val angle = (-PI / 2f - 2.05f * t).toFloat()
-    val hand = pointAlong(elbow, angle, forearm)
-
-    guideLine(ankle, Offset(ankle.x, h * 0.08f))
-    halo(Offset(shoulder.x - 0.03f * u, shoulder.y - upperArm * 0.5f), 0.075f * u)
-
-    foot(ankle, 1f)
-    limb(ankle, hip); torso(hip, shoulder)
-    limb(shoulder, elbow); limb(elbow, hand)
-    dumbbell(hand, 0.038f * u)
-    headFromTorso(hip, shoulder, 1f)
-    joint(shoulder); joint(elbow); joint(hip)
-}
-
-private fun RigCanvas.drawWristCurl() {
-    val seatHip = Offset(w * 0.34f, floorY - 0.24f * u)
-    equipmentBox(Offset(seatHip.x - 0.09f * u, seatHip.y + 0.03f * u), Size(0.20f * u, 0.04f * u))
-    limb(Offset(seatHip.x, seatHip.y + 0.05f * u), Offset(seatHip.x, floorY), p.equipment, 0.03f * u)
-    val knee = Offset(seatHip.x + 0.24f * u, seatHip.y + 0.02f * u)
-    val ankle = Offset(knee.x, floorY - limbW * 0.4f)
-    val shoulder = pointAlong(seatHip, (-PI / 2f + 0.28f).toFloat(), torso)
-    val elbow = Offset(seatHip.x + 0.09f * u, seatHip.y - 0.02f * u)
-    val wrist = Offset(knee.x + 0.03f * u, knee.y - 0.02f * u)
-    val handAngle = (0.38f - 1.10f * t)
-    val hand = pointAlong(wrist, handAngle, 0.095f * u)
-
-    guideLine(elbow, Offset(wrist.x + 0.14f * u, wrist.y))
-    halo(Offset((elbow.x + wrist.x) / 2f, wrist.y - 0.02f * u), 0.075f * u)
-
-    foot(ankle, 1f)
-    limb(seatHip, knee); limb(knee, ankle)
-    torso(seatHip, shoulder)
-    limb(shoulder, elbow); limb(elbow, wrist)
-    limb(wrist, hand)
-    dumbbell(hand, 0.032f * u)
-    headFromTorso(seatHip, shoulder, 1f)
-    joint(wrist); joint(elbow); joint(shoulder)
-}
-
-private fun RigCanvas.drawFarmersCarry(phase: Float) {
-    val stride = sin(phase * 2f * PI.toFloat())
-    val hip = Offset(w * 0.50f, floorY - (shin + thigh - 0.02f * u) - 0.015f * u * abs(stride))
-    val shoulder = Offset(hip.x, hip.y - torso)
-    val lAnkle = Offset(hip.x + stride * 0.11f * u, floorY - limbW * 0.4f - (if (stride > 0) stride * 0.04f * u else 0f))
-    val rAnkle = Offset(hip.x - stride * 0.11f * u, floorY - limbW * 0.4f - (if (stride < 0) -stride * 0.04f * u else 0f))
-    val lKnee = solveIk(hip, lAnkle, thigh, shin, bendSign = -1f)
-    val rKnee = solveIk(hip, rAnkle, thigh, shin, bendSign = -1f)
-    val hand = Offset(shoulder.x + 0.01f * u, hip.y + 0.04f * u)
-
-    guideLine(Offset(hip.x, floorY), Offset(hip.x, h * 0.10f))
-    halo(hand, 0.065f * u)
-
-    farLimb(hip, rKnee); farLimb(rKnee, rAnkle); foot(rAnkle, 1f, color = p.bodyBack)
-    limb(hip, lKnee); limb(lKnee, lAnkle); foot(lAnkle, 1f)
-    torso(hip, shoulder)
-    limb(shoulder, hand); dumbbell(hand, 0.042f * u)
-    headFromTorso(hip, shoulder, 1f)
-    joint(hip); joint(shoulder)
 }
